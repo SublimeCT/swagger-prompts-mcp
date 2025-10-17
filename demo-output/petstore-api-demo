@@ -1,0 +1,541 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "宠物商店 API - OpenAPI 3.0 示例",
+    "description": "这是一个基于 OpenAPI 3.0 规范的简单宠物商店 API 示例",
+    "version": "1.0.0",
+    "contact": {
+      "name": "API 支持",
+      "email": "support@petstore.com"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.petstore.com/v3",
+      "description": "生产服务器"
+    },
+    {
+      "url": "https://staging-api.petstore.com/v3",
+      "description": "测试服务器"
+    }
+  ],
+  "tags": [
+    {
+      "name": "pet",
+      "description": "宠物管理相关操作"
+    },
+    {
+      "name": "store",
+      "description": "商店订单相关操作"
+    },
+    {
+      "name": "user",
+      "description": "用户管理相关操作"
+    }
+  ],
+  "paths": {
+    "/pets": {
+      "get": {
+        "tags": [
+          "pet"
+        ],
+        "summary": "列出所有宠物",
+        "description": "获取所有宠物的列表，支持分页和过滤",
+        "operationId": "listPets",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页返回的最大宠物数量",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "按状态过滤宠物",
+            "required": false,
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "available",
+                  "pending",
+                  "sold"
+                ]
+              }
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "description": "按标签过滤宠物",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功返回宠物列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Pet"
+                  }
+                },
+                "examples": {
+                  "example1": {
+                    "summary": "宠物列表示例",
+                    "value": [
+                      {
+                        "id": 1,
+                        "name": "小白",
+                        "category": {
+                          "id": 1,
+                          "name": "狗"
+                        },
+                        "photoUrls": [
+                          "https://example.com/photo1.jpg"
+                        ],
+                        "tags": [
+                          {
+                            "id": 1,
+                            "name": "可爱"
+                          }
+                        ],
+                        "status": "available"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "pet"
+        ],
+        "summary": "创建新宠物",
+        "description": "添加一个新的宠物到商店",
+        "operationId": "createPet",
+        "requestBody": {
+          "description": "要创建的宠物信息",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPet"
+              },
+              "example": {
+                "name": "小黑",
+                "category": {
+                  "id": 2,
+                  "name": "猫"
+                },
+                "photoUrls": [
+                  "https://example.com/cat.jpg"
+                ],
+                "tags": [
+                  {
+                    "id": 2,
+                    "name": "温顺"
+                  }
+                ],
+                "status": "available"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "宠物创建成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "无效的输入数据"
+          }
+        }
+      }
+    },
+    "/pets/{petId}": {
+      "get": {
+        "tags": [
+          "pet"
+        ],
+        "summary": "获取特定宠物的详细信息",
+        "description": "通过 ID 获取宠物的详细信息",
+        "operationId": "getPetById",
+        "parameters": [
+          {
+            "name": "petId",
+            "in": "path",
+            "description": "宠物的唯一标识符",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功返回宠物信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pet"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "未找到指定的宠物"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "pet"
+        ],
+        "summary": "更新宠物信息",
+        "description": "更新现有宠物的信息",
+        "operationId": "updatePet",
+        "parameters": [
+          {
+            "name": "petId",
+            "in": "path",
+            "description": "宠物的唯一标识符",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "更新的宠物信息",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "宠物信息更新成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pet"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "未找到指定的宠物"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "pet"
+        ],
+        "summary": "删除宠物",
+        "description": "从商店中删除指定的宠物",
+        "operationId": "deletePet",
+        "parameters": [
+          {
+            "name": "petId",
+            "in": "path",
+            "description": "宠物的唯一标识符",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "宠物删除成功"
+          },
+          "404": {
+            "description": "未找到指定的宠物"
+          }
+        }
+      }
+    },
+    "/store/order": {
+      "post": {
+        "tags": [
+          "store"
+        ],
+        "summary": "创建订单",
+        "description": "创建一个新的宠物订单",
+        "operationId": "placeOrder",
+        "requestBody": {
+          "description": "订单信息",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Order"
+              },
+              "example": {
+                "petId": 1,
+                "quantity": 1,
+                "shipDate": "2024-01-20T10:30:00Z",
+                "status": "placed",
+                "complete": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "订单创建成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "分类的唯一标识符",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "分类名称",
+            "example": "狗"
+          }
+        },
+        "xml": {
+          "name": "Category"
+        }
+      },
+      "Tag": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "标签的唯一标识符",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "标签名称",
+            "example": "可爱"
+          }
+        },
+        "xml": {
+          "name": "Tag"
+        }
+      },
+      "Pet": {
+        "type": "object",
+        "required": [
+          "name",
+          "photoUrls"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "宠物的唯一标识符",
+            "example": 10
+          },
+          "name": {
+            "type": "string",
+            "description": "宠物名称",
+            "example": "小白"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "photoUrls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "宠物照片 URL 列表",
+            "example": [
+              "https://example.com/photo1.jpg"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            },
+            "description": "宠物标签列表"
+          },
+          "status": {
+            "type": "string",
+            "description": "宠物状态",
+            "enum": [
+              "available",
+              "pending",
+              "sold"
+            ],
+            "example": "available"
+          }
+        },
+        "xml": {
+          "name": "Pet"
+        }
+      },
+      "NewPet": {
+        "type": "object",
+        "required": [
+          "name",
+          "photoUrls"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "宠物名称",
+            "example": "小白"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "photoUrls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "宠物照片 URL 列表"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            },
+            "description": "宠物标签列表"
+          },
+          "status": {
+            "type": "string",
+            "description": "宠物状态",
+            "enum": [
+              "available",
+              "pending",
+              "sold"
+            ],
+            "default": "available"
+          }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "required": [
+          "petId",
+          "quantity"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "订单的唯一标识符",
+            "readOnly": true,
+            "example": 10
+          },
+          "petId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "订购的宠物 ID",
+            "example": 198772
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "订购数量",
+            "example": 7
+          },
+          "shipDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "发货日期",
+            "example": "2024-01-20T10:30:00Z"
+          },
+          "status": {
+            "type": "string",
+            "description": "订单状态",
+            "enum": [
+              "placed",
+              "approved",
+              "delivered"
+            ],
+            "default": "placed",
+            "example": "placed"
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "订单是否已完成",
+            "default": false,
+            "example": false
+          }
+        },
+        "xml": {
+          "name": "Order"
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT 认证令牌"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "defaultSaveDir": "./swagger-data",
+  "logLevel": "info",
+  "fetchTimeout": 30000,
+  "maxRetries": 3
+}

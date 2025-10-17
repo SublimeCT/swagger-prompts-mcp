@@ -1,0 +1,45 @@
+{
+  "name": "swagger-prompts-mcp",
+  "version": "1.0.0",
+  "description": "An MCP server for fetching Swagger documentation and generating detailed API prompts",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "fastmcp dev src/index.ts",
+    "inspect": "fastmcp inspect src/index.ts",
+    "test": "node test/test.mjs",
+    "test:cli": "node test/cli.test.mjs",
+    "lint": "biome check --write",
+    "lint:check": "biome check",
+    "format": "biome format --write",
+    "format:check": "biome format"
+  },
+  "keywords": [
+    "mcp",
+    "swagger",
+    "openapi",
+    "api",
+    "documentation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "bin": {
+    "swagger-prompts": "./dist/cli.js"
+  },
+  "dependencies": {
+    "@apidevtools/json-schema-ref-parser": "^14.2.1",
+    "@types/js-yaml": "^4.0.9",
+    "commander": "^12.0.0",
+    "fastmcp": "^1.0.0",
+    "js-yaml": "^4.1.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.2.4",
+    "@types/node": "^22.10.5",
+    "esno": "^4.8.0",
+    "typescript": "^5.7.3"
+  },
+  "packageManager": "pnpm@10.11.1"
+}
