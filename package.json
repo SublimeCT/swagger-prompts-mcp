@@ -24,6 +24,10 @@
   ],
   "author": "",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:SublimeCT/swagger-prompts-mcp.git"
+  },
   "bin": {
     "swagger-prompts": "./dist/cli.js"
   },

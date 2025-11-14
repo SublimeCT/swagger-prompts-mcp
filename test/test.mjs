@@ -161,6 +161,62 @@ const tests = [
       return text.includes("GET /v2/pet/{petId}")
     },
   },
+  {
+    name: "下载 Swagger JSON - 默认路径",
+    id: 8,
+    request: {
+      name: "downloadSwaggerJson",
+      arguments: {
+        url: "https://petstore.swagger.io/v2/swagger.json",
+      },
+    },
+    validate: (result) => {
+      const text = result?.content?.[0]?.text || ""
+      return (
+        text.includes("Swagger JSON 下载成功") &&
+        text.includes("文件路径:") &&
+        text.includes("文件大小:")
+      )
+    },
+  },
+  {
+    name: "下载 Swagger JSON - 自定义路径",
+    id: 9,
+    request: {
+      name: "downloadSwaggerJson",
+      arguments: {
+        url: "https://petstore.swagger.io/v2/swagger.json",
+        savePath: "./test-data/custom-download.json",
+      },
+    },
+    validate: (result) => {
+      const text = result?.content?.[0]?.text || ""
+      return (
+        text.includes("Swagger JSON 下载成功") &&
+        text.includes("custom-download.json")
+      )
+    },
+  },
+  {
+    name: "下载 Swagger JSON - 带认证信息",
+    id: 10,
+    request: {
+      name: "downloadSwaggerJson",
+      arguments: {
+        url: "https://petstore.swagger.io/v2/swagger.json",
+        username: "testuser",
+        password: "testpass",
+        savePath: "./test-data/auth-download.json",
+      },
+    },
+    validate: (result) => {
+      const text = result?.content?.[0]?.text || ""
+      return (
+        text.includes("Swagger JSON 下载成功") &&
+        text.includes("使用了基本认证进行下载")
+      )
+    },
+  },
 ]
 
 function sendRequest(id, method, params) {

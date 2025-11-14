@@ -37,6 +37,24 @@ Swagger Prompts MCP 是一个基于 FastMCP 框架构建的专业 Swagger/OpenAP
 - 属性说明（如果是对象类型）
 - 数组元素说明（如果是数组类型）
 
+### 3. downloadSwaggerJson - 下载 Swagger JSON
+
+下载 Swagger/OpenAPI 文档到本地文件，支持基本认证。
+
+**参数：**
+- `url`: Swagger/OpenAPI 文档 URL
+- `savePath`: 保存文件路径（可选，不提供则自动生成）
+- `username`: 认证用户名（可选）
+- `password`: 认证密码（可选）
+- `headers`: 额外的请求头（可选）
+- `timeout`: 超时时间（默认 30 秒）
+
+**输出：**
+- 下载成功信息
+- 文件保存路径
+- 文件大小
+- 下载时间
+
 ## 使用示例
 
 ### 在 Claude Code 中使用
@@ -53,23 +71,70 @@ Swagger Prompts MCP 是一个基于 FastMCP 框架构建的专业 Swagger/OpenAP
 解析 https://petstore.swagger.io/v2/swagger.json 中的 Pet Schema
 ```
 
-### 命令行调用
+#### 下载 Swagger JSON
+
+```
+下载 https://petstore.swagger.io/v2/swagger.json 到本地文件 ./api-docs.json
+```
+
+#### 带认证下载
+
+```
+使用用户名 admin 和密码 secret123 下载 https://api.example.com/docs/swagger.json
+保存到 ./private-api.json
+```
+
+### MCP 工具调用格式
 
 #### 解析 API 接口
 
-```bash
-/tool parseApiEndpoint \
-  --url https://petstore.swagger.io/v2/swagger.json \
-  --path /pet/{petId} \
-  --method get
+```json
+{
+  "name": "parseApiEndpoint",
+  "arguments": {
+    "url": "https://petstore.swagger.io/v2/swagger.json",
+    "path": "/pet/{petId}",
+    "method": "get"
+  }
+}
 ```
 
 #### 解析 Schema
 
-```bash
-/tool parseSchema \
-  --url https://petstore.swagger.io/v2/swagger.json \
-  --schemaName Pet
+```json
+{
+  "name": "parseSchema",
+  "arguments": {
+    "url": "https://petstore.swagger.io/v2/swagger.json",
+    "schemaName": "Pet"
+  }
+}
+```
+
+#### 下载 Swagger JSON
+
+```json
+{
+  "name": "downloadSwaggerJson",
+  "arguments": {
+    "url": "https://petstore.swagger.io/v2/swagger.json",
+    "savePath": "./api-docs.json"
+  }
+}
+```
+
+#### 带认证下载
+
+```json
+{
+  "name": "downloadSwaggerJson",
+  "arguments": {
+    "url": "https://api.example.com/docs/swagger.json",
+    "username": "admin",
+    "password": "secret123",
+    "savePath": "./private-api.json"
+  }
+}
 ```
 
 ### 带 Token 认证
@@ -91,7 +156,11 @@ Authorization: Bearer your-token-here
 - ✅ 支持循环引用
 - ✅ 完整的中文输出
 - ✅ 友好的错误提示
-- ✅ 支持认证头
+- ✅ 支持 Token 认证（Bearer Token）
+- ✅ 支持基本认证（用户名/密码）
+- ✅ 本地文件下载功能
+- ✅ 自动生成文件名
+- ✅ 自动创建目录结构
 - ✅ 超时控制
 
 ## 故障排除

@@ -19,6 +19,8 @@
 - 🌍 **路径前缀** - 自动识别并添加 `servers[0].url` 路径前缀
 - 📦 **双重模式** - 支持 MCP 服务器和独立 CLI 工具
 - 🎯 **智能提示** - 生成适合 AI 模型的 JSON Schema 格式
+- 🔐 **认证支持** - 支持 Bearer Token 和基本认证（用户名/密码）
+- 💾 **本地下载** - 一键下载 Swagger JSON 到本地文件
 
 ## 📦 安装
 
@@ -72,6 +74,26 @@ swagger-prompts parse-schema \
   -s Pet
 ```
 
+#### 下载 Swagger JSON
+
+```bash
+# 基础下载（自动生成文件名）
+swagger-prompts download \
+  -u https://petstore.swagger.io/v2/swagger.json
+
+# 指定保存路径
+swagger-prompts download \
+  -u https://petstore.swagger.io/v2/swagger.json \
+  -o ./api-docs.json
+
+# 带认证下载
+swagger-prompts download \
+  -u https://api.example.com/swagger.json \
+  --username admin \
+  --password secret123 \
+  -o ./private-api.json
+```
+
 ### 2. MCP 服务器
 
 #### Claude Code 配置
@@ -97,6 +119,10 @@ swagger-prompts parse-schema \
 
 ```
 解析 https://petstore.swagger.io/v2/swagger.json 中的 Pet Schema
+```
+
+```
+下载 https://petstore.swagger.io/v2/swagger.json 到本地文件
 ```
 
 ## 📖 使用指南
@@ -126,6 +152,20 @@ swagger-prompts parse-schema [options]
   -u, --url <url>          Swagger/OpenAPI 文档 URL（必需）
   -s, --schema <name>      Schema 名称（必需）
   -o, --output <file>      输出文件路径（可选）
+  -h, --header <header...> 自定义请求头（可选）
+  -t, --timeout <ms>       请求超时时间，毫秒（默认：30000）
+```
+
+#### `download` - 下载 Swagger JSON
+
+```bash
+swagger-prompts download [options]
+
+选项：
+  -u, --url <url>          Swagger/OpenAPI 文档 URL（必需）
+  -o, --output <file>      保存文件路径（可选，不提供则自动生成）
+  --username <username>    认证用户名（可选）
+  --password <password>    认证密码（可选）
   -h, --header <header...> 自定义请求头（可选）
   -t, --timeout <ms>       请求超时时间，毫秒（默认：30000）
 ```
@@ -168,6 +208,32 @@ swagger-prompts parse-schema [options]
   "arguments": {
     "url": "https://petstore.swagger.io/v2/swagger.json",
     "schemaName": "Pet"
+  }
+}
+```
+
+#### downloadSwaggerJson
+
+```json
+{
+  "name": "downloadSwaggerJson",
+  "arguments": {
+    "url": "https://petstore.swagger.io/v2/swagger.json",
+    "savePath": "./api-docs.json"
+  }
+}
+```
+
+#### 带认证的下载
+
+```json
+{
+  "name": "downloadSwaggerJson",
+  "arguments": {
+    "url": "https://api.example.com/swagger.json",
+    "username": "admin",
+    "password": "secret123",
+    "savePath": "./private-api.json"
   }
 }
 ```
@@ -238,7 +304,7 @@ swagger-prompts parse-schema -u $URL -s Error -o error-schema.md
 
 ```bash
 # 克隆仓库
-git clone https://github.com/yourusername/swagger-prompts-mcp.git
+git clone git@github.com:SublimeCT/swagger-prompts-mcp.git
 cd swagger-prompts-mcp
 
 # 安装依赖
@@ -263,12 +329,20 @@ pnpm lint
 src/
 ├── index.ts              # MCP 服务器入口
 ├── cli.ts                # CLI 工具入口
+├── core/                 # 核心模块
+│   ├── api-parser.ts     # API 解析器
+│   └── prompt-generator.ts # 提示词生成器
 ├── types/                # 类型定义
+│   ├── api.ts            # API 相关类型
 │   ├── openapi.ts        # OpenAPI 类型
-│   └── index.ts
+│   ├── prompt.ts         # 提示词类型
+│   ├── swagger.ts        # Swagger 类型
+│   └── index.ts          # 类型导出
 └── utils/                # 工具函数
+    ├── downloadSwagger.ts # 下载 Swagger JSON
     ├── fetchSwagger.ts   # 获取文档
     ├── parseApiEndpoints.ts # 解析 API 接口
+    ├── parseOpenApiEndpoints.ts # 解析 OpenAPI 接口
     ├── parseSchema.ts    # 解析 Schema
     └── schema-utils.ts   # Schema 工具
 ```
@@ -299,8 +373,9 @@ src/
 
 Made with ❤️ by the community
 
-[📝 文档](https://github.com/yourusername/swagger-prompts-mcp/wiki) |
-[🐛 问题反馈](https://github.com/yourusername/swagger-prompts-mcp/issues) |
-[💬 讨论](https://github.com/yourusername/swagger-prompts-mcp/discussions)
+[📝 文档](https://github.com/SublimeCT/swagger-prompts-mcp/wiki) |
+[🐛 问题反馈](https://github.com/SublimeCT/swagger-prompts-mcp/issues) |
+[💬 讨论](https://github.com/SublimeCT/swagger-prompts-mcp/discussions) |
+[🔗 源码](https://github.com/SublimeCT/swagger-prompts-mcp)
 
 </div>

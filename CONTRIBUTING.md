@@ -14,7 +14,7 @@
 1. Fork 项目到您的 GitHub 账户
 2. 克隆您的 fork：
    ```bash
-   git clone https://github.com/yourusername/swagger-prompts-mcp.git
+   git clone git@github.com:SublimeCT/swagger-prompts-mcp.git
    cd swagger-prompts-mcp
    ```
 3. 安装依赖：
@@ -138,12 +138,19 @@ node test/test.mjs
 src/
 ├── index.ts              # MCP 服务器主入口
 ├── cli.ts                # CLI 工具入口
+├── core/                 # 核心模块
+│   ├── api-parser.ts     # API 解析器
+│   └── prompt-generator.ts # 提示词生成器
 ├── types/                # 类型定义
+│   ├── api.ts            # API 相关类型
 │   ├── openapi.ts        # OpenAPI 类型
+│   ├── prompt.ts         # 提示词类型
+│   ├── swagger.ts        # Swagger 类型
 │   └── index.ts          # 类型导出
 └── utils/                # 工具函数
     ├── fetchSwagger.ts   # 获取文档
     ├── parseApiEndpoints.ts # 解析 API 接口
+    ├── parseOpenApiEndpoints.ts # 解析 OpenAPI 接口
     ├── parseSchema.ts    # 解析 Schema
     └── schema-utils.ts   # Schema 工具
 ```
